@@ -1,6 +1,7 @@
 { mylib, config, ... }:
 
 {
+  config = mylib.mkIfComputerHasPurpose "work" {
   home-manager.users.xadet = {
     programs.opencode = {
       settings = {
@@ -22,5 +23,6 @@
         };
       };
     };
+  };
   };
 }
