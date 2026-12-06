@@ -2,9 +2,9 @@
 {
   programs.rofi = {
     enable = true;
+    settings = {
     font = lib.lists.head config.fonts.fontconfig.defaultFonts.monospace;
     terminal = "${lib.getExe pkgs.kitty}";
-    extraConfig = {
       modi = "run,drun";
       icon-theme = "Oranchelo";
       show-icons = true;

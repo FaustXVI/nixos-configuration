@@ -18,6 +18,7 @@
     xdg.enable = true;
     home = {
       pointerCursor = {
+        enable = true;
         x11.enable = true;
         gtk.enable = true;
       };

@@ -19,9 +19,9 @@
     lsd = {
       enable = true;
     };
-    fzf = {
-      enable = true;
-    };
+    #fzf = {
+    #  enable = true;
+    #};
     navi = {
       enable = true;
       settings = {

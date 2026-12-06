@@ -1,6 +1,6 @@
 { config, pkgs, mylib, ... }:
 {
-  programs.regreet = {
+  services.displayManager.regreet = {
     enable = true;
     extraCss = ''
       @import "${pkgs.inputs.catppuccin.packages.${pkgs.system}.waybar}/${config.catppuccin.flavor}.css";

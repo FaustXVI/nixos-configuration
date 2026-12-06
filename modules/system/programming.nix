@@ -7,7 +7,7 @@
       gitui
       unstable.jetbrains.idea
       unstable.jetbrains.pycharm
-      unstable.jetbrains.clion
+#      unstable.jetbrains.clion
       unstable.jetbrains.rust-rover
       docker-compose
       meld
