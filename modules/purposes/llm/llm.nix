@@ -1,6 +1,7 @@
 { mylib, pkgs, ... }:
 let
   llama-server = pkgs.lib.getExe' pkgs.llama-cpp-rocm "llama-server";
+  whisper-server = pkgs.lib.getExe' pkgs.whisper-cpp-vulkan "whisper-server";
 in
 {
   config = mylib.mkIfComputerHasPurpose "llm" {
@@ -32,6 +33,16 @@ in
                 url = "https://huggingface.co/unsloth/gemma-4-E4B-it-GGUF/resolve/main/gemma-4-E4B-it-UD-Q8_K_XL.gguf?download=true";
                 hash = "sha256-b4NXjMRnk/PVYpDoPR/Id9CelO59sbS2w5ek8As4yIk=";
               };
+              cleaner = pkgs.fetchurl {
+                url = "https://huggingface.co/unsloth/Qwen3.5-9B-MTP-GGUF/resolve/main/Qwen3.5-9B-UD-Q4_K_XL.gguf?download=true";
+                hash = "sha256-Ni+FotfbwCWekm1awzyg0PF/03U0ltZb/SEGOEySnT8=";
+              };
+              whisper = pkgs.fetchurl {
+                url = "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-large-v3.bin";
+                hash = "sha256-ZNGCtEC5jVIDxPm9VBVE2ExgUZbE97hF36EfsjWU0eI=";
+                #url = "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-large-v3-turbo-q5_0.bin";
+                #hash = "sha256-OUIhcJzVrR9AxG5gMcphvOiJMebgiMGIKUxtWlX/p+I=";
+              };
             in
             {
               "general" = {
@@ -46,7 +57,25 @@ in
               "fast" = {
                 cmd = "${llama-server} --port \${PORT} -m ${fast} -c 131072 -fa on -ngl 999 --no-mmap --jinja";
               };
+              "cleaner" = {
+                cmd = ''${llama-server} --port ''${PORT} -m ${cleaner} -c 16384 -ngl 999 --no-webui --spec-type draft-mtp --spec-draft-n-max 6 -fa on -np 1 --chat-template-kwargs '{"enable_thinking":false}' '';
+              };
+              "whisper" = {
+                cmd = ''${whisper-server} --port ''${PORT} -m ${whisper} -l auto --inference-path /v1/audio/transcriptions '';
+                proxy = ''http://127.0.0.1:''${PORT}'';
+                checkEndpoint = "/";
+              };
             };
+          groups = {
+            "dictation" = {
+              swap = false; # Do NOT unload one when calling the other
+              exclusive = true; # Unload other heavy LLMs if needed when dictation starts
+              members = [
+                "whisper"
+                "cleaner"
+              ];
+            };
+          };
         };
       };
       open-webui = {

@@ -28,6 +28,7 @@
       systemPackages = with pkgs; [
         kitty
         rofi
+        wtype
         wl-clipboard
         dmenu
         libnotify

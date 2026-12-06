@@ -44,6 +44,10 @@
     llm-agents = {
       url = "github:numtide/llm-agents.nix";
     };
+    voxtype = {
+      url = "github:peteonrails/voxtype";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   outputs = { self, nixpkgs, sops, nur, home-manager, disko, catppuccin, lanzaboote, ... }@inputs:

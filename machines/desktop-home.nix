@@ -53,12 +53,12 @@ in
       LIBSEAT_BACKEND = "logind";
     };
   };
-  services.sunshine = {
-    enable = true;
-    openFirewall = true;
-    autoStart = true;
-    capSysAdmin = true;
-  };
+#  services.sunshine = {
+#    enable = true;
+#    openFirewall = true;
+#    autoStart = true;
+#    capSysAdmin = true;
+#  };
 
   home-manager.users.xadet.wayland.windowManager.sway.config = {
 

@@ -59,6 +59,9 @@ in
                 output = 65536;
               };
             };
+            cleaner = {
+              name = "cleaner";
+            };
           };
         };
       };
