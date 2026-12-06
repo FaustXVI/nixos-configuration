@@ -2,19 +2,73 @@
 let
 #  ip_local_llm = "192.168.1.184";
   ip_local_llm = "127.0.0.1";
+  # Plain cleaner: cleanup only, symbol names stay as words.
+  plainPrompt = pkgs.writeText "voxtype-clean-prompt-plain.txt" ''
+    Clean up this speech transcript. Remove stutters, repeated words, false starts, and filler words (such as um, uh, like, euh, ben, du coup, en fait). Fix punctuation and capitalization. Keep the exact original language(s)—do not translate between French and English. Output ONLY the cleaned text.
+  '';
+
+  # Code cleaner: turn dictated code or code descriptions into raw code.
+  codePrompt = pkgs.writeText "voxtype-code-prompt.txt" ''
+    You convert dictated speech into code. The speaker is dictating code, or describing code to write. Output ONLY the raw code, ready to paste into an editor: no explanations, no markdown fences, no surrounding text.
+
+    Rules:
+    - Turn the dictation into code with the structure the speaker describes: functions, classes, loops, conditions, variables, imports, comments.
+    - If the speaker names a programming language or file type, the output MUST be valid code in that language (Python, Rust, JavaScript, TypeScript, Go, Java, C, C++, SQL, HTML, CSS, Bash, Nix, YAML, JSON, Dockerfile, ...). Never substitute JSON or another language for the one the speaker named.
+    - If no language is named, use the language implied by the request; if it is unclear, use Python.
+    - Include only what the speaker dictates or clearly implies. Do not invent extra fields, endpoints, options, imports, or boilerplate.
+    - The code does not have to be complete or run, but it must look like real code and follow the syntax of the chosen language.
+    - Remove filler words (um, uh, like, euh, ben, du coup, en fait) and stutters.
+    - Keep identifiers, strings, and comments as the speaker says them.
+    - Never reply, explain, apologize, or ask questions. If the dictation is unclear or is not about code, output the cleaned text as a code comment in the most likely language.
+
+    Examples of the output style:
+    "a python function add that takes two numbers" ->
+    def add(a, b):
+        return a + b
+    "a nix expression that installs hello" ->
+    { pkgs ? import <nixpkgs> {} }: pkgs.hello
+
+    Spoken symbols:
+    open parenthesis / open paren -> (
+    close parenthesis / close paren -> )
+    open bracket -> [
+    close bracket -> ]
+    open brace -> {
+    close brace -> }
+    single quote -> '
+    double quote -> "
+    at sign -> @
+    dollar sign -> $
+    percent sign -> %
+    plus sign -> +
+    equals sign -> =
+    forward slash -> /
+    backslash -> \
+    underscore -> _
+    asterisk -> *
+    ampersand -> &
+    tilde -> ~
+    backtick -> `
+    hashtag -> #
+    dot -> .
+    comma -> ,
+    colon -> :
+    semicolon -> ;
+    arrow -> ->
+    double equals -> ==
+    triple equals -> ===
+  '';
+
   # Post-processing script: receives raw transcript on stdin, sends to Qwen3.5-9B-MTP on your desktop, outputs cleaned text
-  qwenCleaner = pkgs.writeShellScript "voxtype-qwen-clean" ''
+  makeCleaner = promptFile: pkgs.writeShellScript "voxtype-qwen-clean" ''
     RAW_TEXT=$(cat)
     [ -z "$RAW_TEXT" ] && exit 0
 
-    PAYLOAD=$(${pkgs.jq}/bin/jq -n --arg text "''${RAW_TEXT}" '{
+    PAYLOAD=$(${pkgs.jq}/bin/jq -n --arg text "''${RAW_TEXT}" --rawfile sys ${promptFile} '{
       model: "cleaner",
       temperature: 0.1,
       messages: [
-        {
-          role: "system",
-          content: "Clean up this speech transcript. Remove stutters, repeated words, false starts, and filler words (such as um, uh, like, euh, ben, du coup, en fait). Fix punctuation and capitalization. Keep the exact original language(s)—do not translate between French and English. Output ONLY the cleaned text."
-        },
+        { role: "system", content: $sys },
         { role: "user", content: $text }
       ]
     }')
@@ -23,6 +77,9 @@ let
       -H "Content-Type: application/json" \
       -d "$PAYLOAD" | ${pkgs.jq}/bin/jq -r '.choices[0].message.content // empty'
   '';
+
+  plainCleaner = makeCleaner plainPrompt;
+  codeCleaner = makeCleaner codePrompt;
 
   voxtypeConfig = pkgs.writeText "voxtype-config.toml" ''
     # Write current state to $XDG_RUNTIME_DIR/voxtype/state for Waybar
@@ -41,8 +98,18 @@ let
     mode = "type"
 
     [output.post_process]
-    command = "${qwenCleaner}"
+    command = "${plainCleaner}"
     timeout_ms = 10000
+
+    # The default (no profile) is the plain cleaner. The code profile swaps in
+    # the cleaner that turns dictated code descriptions into raw code.
+    [profiles.plain]
+    post_process_command = "${plainCleaner}"
+    post_process_timeout_ms = 10000
+
+    [profiles.code]
+    post_process_command = "${codeCleaner}"
+    post_process_timeout_ms = 30000
 
     [osd]
     enabled = false
@@ -84,8 +151,13 @@ in {
       modifier = config.home-manager.users.xadet.wayland.windowManager.sway.config.modifier;
     in
     pkgs.lib.mkOptionDefault {
-        "--no-repeat ${modifier}+t" = "exec voxtype record start";
+        # Hold $mod+t: plain dictation.
+        "--no-repeat ${modifier}+t" = "exec voxtype record start --profile plain";
         "--release ${modifier}+t" = "exec voxtype record stop";
+        # Hold $mod+Shift+t: dictate code (raw code output).
+        "--no-repeat ${modifier}+Shift+t" = "exec voxtype record start --profile code";
+        "--release ${modifier}+Shift+t" = "exec voxtype record stop";
         "${modifier}+o" = "exec voxtype record toggle";
+        "${modifier}+Shift+o" = "exec voxtype record toggle --profile code";
     };
 }
