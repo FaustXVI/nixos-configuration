@@ -23,26 +23,11 @@ let
       -H "Content-Type: application/json" \
       -d "$PAYLOAD" | ${pkgs.jq}/bin/jq -r '.choices[0].message.content // empty'
   '';
-in {
-    home.packages = [
-    pkgs.voxtype
-    ];
-      # 1. Run Voxtype background daemon
-  systemd.user.services.voxtype = {
-    Unit = {
-      Description = "Voxtype push-to-talk daemon";
-      After = [ "graphical-session.target" "pipewire.service" ];
-      PartOf = [ "graphical-session.target" ];
-    };
-    Service = {
-      ExecStart = "${pkgs.voxtype}/bin/voxtype daemon";
-      Restart = "on-failure";
-    };
-    Install.WantedBy = [ "graphical-session.target" ];
-  };
 
-  # 2. Voxtype configuration (~/.config/voxtype/config.toml)
-  xdg.configFile."voxtype/config.toml".text = ''
+  voxtypeConfig = pkgs.writeText "voxtype-config.toml" ''
+    # Write current state to $XDG_RUNTIME_DIR/voxtype/state for Waybar
+    state_file = "auto"
+
     [hotkey]
     enabled = false # Let Sway handle the hotkey natively
 
@@ -61,7 +46,39 @@ in {
 
     [osd]
     enabled = false
+
+    # Icons used by the Waybar module (mic / record dot / spinner / mic-off)
+    [status]
+    icon_theme = "nerd-font"
+
+    # Sound cues on record start, stop, and transcription complete
+    [audio.feedback]
+    enabled = true
+    theme = "default"
+    volume = 0.6
   '';
+in {
+    home.packages = [
+    pkgs.voxtype
+    ];
+      # 1. Run Voxtype background daemon
+  systemd.user.services.voxtype = {
+    Unit = {
+      Description = "Voxtype push-to-talk daemon";
+      After = [ "graphical-session.target" "pipewire.service" ];
+      PartOf = [ "graphical-session.target" ];
+      # Restart the daemon when config.toml changes (it is only read at startup)
+      X-Restart-Triggers = [ voxtypeConfig ];
+    };
+    Service = {
+      ExecStart = "${pkgs.voxtype}/bin/voxtype daemon";
+      Restart = "on-failure";
+    };
+    Install.WantedBy = [ "graphical-session.target" ];
+  };
+
+  # 2. Voxtype configuration (~/.config/voxtype/config.toml)
+  xdg.configFile."voxtype/config.toml".source = voxtypeConfig;
   wayland.windowManager.sway.config.keybindings =
     let
       modifier = config.home-manager.users.xadet.wayland.windowManager.sway.config.modifier;

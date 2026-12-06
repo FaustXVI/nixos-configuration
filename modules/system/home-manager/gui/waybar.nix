@@ -89,9 +89,32 @@
       #pulseaudio,
       #backlight,
       #network,
+      #custom-voxtype,
       #tray {
         padding: 0 0.4rem;
         background: transparent;
+      }
+
+      #custom-voxtype.idle {
+        color: @text;
+      }
+
+      #custom-voxtype.recording {
+        color: @red;
+        animation: voxtype-pulse 1s ease-in-out infinite alternate;
+      }
+
+      #custom-voxtype.transcribing {
+        color: @peach;
+      }
+
+      #custom-voxtype.stopped {
+        color: @overlay0;
+      }
+
+      @keyframes voxtype-pulse {
+        from { opacity: 1; }
+        to { opacity: 0.35; }
       }
 
       #pulseaudio.muted {
@@ -184,6 +207,7 @@
         "group/status" = {
           orientation = "inherit";
           modules = [
+            "custom/voxtype"
             "backlight"
             "battery"
             "network"
@@ -262,6 +286,13 @@
           format = "󱄅";
           tooltip = false;
           on-click = "wlogout";
+        };
+        "custom/voxtype" = {
+          exec = "${lib.getExe pkgs.voxtype} status --follow --format json";
+          return-type = "json";
+          format = "{}";
+          tooltip = true;
+          on-click = "${lib.getExe pkgs.voxtype} record toggle";
         };
       };
     };
