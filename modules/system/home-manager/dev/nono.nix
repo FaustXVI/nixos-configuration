@@ -99,7 +99,6 @@
         "exclude_patterns": [],
         "exclude_globs": []
       },
-      "interactive": false,
       "skipdirs": [],
       "packs": [],
       "command_args": [],
