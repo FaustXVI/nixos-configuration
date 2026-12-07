@@ -1,7 +1,7 @@
 { pkgs, lib, config, ... }:
 let
-#  ip_local_llm = "192.168.1.184";
-  ip_local_llm = "127.0.0.1";
+  ip_local_llm = "192.168.1.80";
+#  ip_local_llm = "127.0.0.1";
   # Plain cleaner: cleanup only, symbol names stay as words.
   plainPrompt = pkgs.writeText "voxtype-clean-prompt-plain.txt" ''
     Clean up this speech transcript. Remove stutters, repeated words, false starts, and filler words (such as um, uh, like, euh, ben, du coup, en fait). Fix punctuation and capitalization. Keep the exact original language(s)—do not translate between French and English. Output ONLY the cleaned text.

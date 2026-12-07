@@ -1,6 +1,6 @@
 { config, pkgs, ... }:
 let
-  ip_local_llm = "192.168.1.184";
+  ip_local_llm = "192.168.1.80";
 in
 {
   programs.opencode = {
