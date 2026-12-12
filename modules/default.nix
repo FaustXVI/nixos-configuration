@@ -13,6 +13,10 @@ in
       purposes = mkOption {
         type = with types; listOf (enum mylib.purposesTypes);
       };
+      llmHost = mkOption {
+        type = types.str;
+        description = "Address of the machine running llama-swap (local LLM host)";
+      };
     };
   };
 }

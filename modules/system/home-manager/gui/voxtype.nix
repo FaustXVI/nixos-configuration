@@ -1,7 +1,5 @@
 { pkgs, lib, config, ... }:
 let
-  ip_local_llm = "192.168.1.80";
-#  ip_local_llm = "127.0.0.1";
   # Plain cleaner: cleanup only, symbol names stay as words.
   plainPrompt = pkgs.writeText "voxtype-clean-prompt-plain.txt" ''
     Clean up this speech transcript. Remove stutters, repeated words, false starts, and filler words (such as um, uh, like, euh, ben, du coup, en fait). Fix punctuation and capitalization. Keep the exact original language(s)—do not translate between French and English. Output ONLY the cleaned text.
@@ -73,7 +71,7 @@ let
       ]
     }')
 
-    ${pkgs.curl}/bin/curl -s -X POST "http://${ip_local_llm}:11434/v1/chat/completions" \
+    ${pkgs.curl}/bin/curl -s -X POST "http://${config.xadetComputer.llmHost}:11434/v1/chat/completions" \
       -H "Content-Type: application/json" \
       -d "$PAYLOAD" | ${pkgs.jq}/bin/jq -r '.choices[0].message.content // empty'
   '';
@@ -90,7 +88,7 @@ let
 
     [whisper]
     mode = "remote"
-    remote_endpoint = "http://${ip_local_llm}:11434"
+    remote_endpoint = "http://${config.xadetComputer.llmHost}:11434"
     remote_model = "whisper"
     language = "auto"
 

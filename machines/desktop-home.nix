@@ -29,6 +29,7 @@ in
   ];
   xadetComputer = {
     type = "desktop";
+    llmHost = "127.0.0.1";
     purposes = [
       "perso"
       "gaming"
@@ -39,7 +40,6 @@ in
       "llm"
     ];
   };
-  services.ollama.package = pkgs.ollama-rocm;
   hardware = {
     graphics.enable = true;
   };

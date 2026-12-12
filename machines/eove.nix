@@ -17,6 +17,7 @@ in
 
   xadetComputer = {
     type = "laptop";
+    llmHost = "192.168.1.80";
     purposes = [
       "work"
       "home-office"
