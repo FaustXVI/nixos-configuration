@@ -321,23 +321,14 @@ in
         WorkingDirectory = pkgs.lib.mkForce "/var/lib/llama-swap";
 
         # Strata is wrapped in an FHS (bubblewrap) and runs ROCm/downloaded engine binaries.
-        # Upstream llama-swap hardening breaks bwrap/userns/JIT/ROCm.
-        RestrictNamespaces = pkgs.lib.mkForce false;
-        PrivateUsers = pkgs.lib.mkForce false;
-        PrivateMounts = pkgs.lib.mkForce false;
-        NoNewPrivileges = pkgs.lib.mkForce false;
-        MemoryDenyWriteExecute = pkgs.lib.mkForce false;
-        SystemCallFilter = pkgs.lib.mkForce [ ];
-        SystemCallArchitectures = pkgs.lib.mkForce "native";
-        CapabilityBoundingSet = pkgs.lib.mkForce "~";
-        RestrictAddressFamilies = pkgs.lib.mkForce [ "AF_INET" "AF_INET6" "AF_UNIX" "AF_NETLINK" ];
-        ProtectSystem = pkgs.lib.mkForce "full";
-        ProtectHome = pkgs.lib.mkForce false;
-        PrivateTmp = pkgs.lib.mkForce false;
-        ProtectProc = pkgs.lib.mkForce "default";
-        LockPersonality = pkgs.lib.mkForce false;
-        RestrictSUIDSGID = pkgs.lib.mkForce false;
-        RemoveIPC = pkgs.lib.mkForce false;
+        RestrictNamespaces = pkgs.lib.mkForce false; # bwrap needs user/mount/pid namespaces
+        PrivateUsers = pkgs.lib.mkForce false;       # bwrap user namespace mapping
+        PrivateMounts = pkgs.lib.mkForce false;      # bwrap mount propagation/setup
+        NoNewPrivileges = pkgs.lib.mkForce false;    # bwrap/FHS helpers
+        MemoryDenyWriteExecute = pkgs.lib.mkForce false; # ROCm/HIP JIT / downloaded engine
+        SystemCallFilter = pkgs.lib.mkForce [ ];     # bwrap needs privileged mount/ns syscalls; upstream filter was too strict
+        CapabilityBoundingSet = pkgs.lib.mkForce "~"; # safest for bwrap; tighten only after bisect
+        RestrictAddressFamilies = pkgs.lib.mkForce [ "AF_INET" "AF_INET6" "AF_UNIX" "AF_NETLINK" ]; # add AF_NETLINK (ROCm/HSA)
       };
     };
 
