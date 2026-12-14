@@ -197,9 +197,8 @@ in
     services = {
       llama-swap = {
         enable = true;
-        openFirewall = true;
         port = 11434;
-        listenAddress = "0.0.0.0";
+        listenAddress = "127.0.0.1";
         settings = {
           healthCheckTimeout = 120;
           startPort = 10001; # Ports automatically increment from here for ${PORT}
@@ -249,8 +248,7 @@ in
       open-webui = {
         enable = true;
         port = 1337;
-        host = "0.0.0.0";
-        openFirewall = true;
+        host = "127.0.0.1";
       };
     };
 

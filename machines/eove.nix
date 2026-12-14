@@ -17,7 +17,14 @@ in
 
   xadetComputer = {
     type = "laptop";
-    llmHost = "192.168.1.80";
+    # Apps see the LLM as local; the tunnel service forwards these ports to the desktop.
+    llmHost = "127.0.0.1";
+    llmTunnel = {
+      enable = true;
+      desktopLanIp = "192.168.1.80";
+      nasHost = "xavier.detant.fr";
+      nasUser = "xadet";
+    };
     purposes = [
       "work"
       "home-office"

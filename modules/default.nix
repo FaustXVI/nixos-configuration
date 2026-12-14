@@ -17,6 +17,31 @@ in
         type = types.str;
         description = "Address of the machine running llama-swap (local LLM host)";
       };
+      llmTunnel = mkOption {
+        type = types.submodule {
+          options = {
+            enable = mkOption {
+              type = types.bool;
+              default = false;
+              description = "Enable the auto-reconnecting SSH tunnel to the LLM host (laptop only)";
+            };
+            desktopLanIp = mkOption {
+              type = types.str;
+              description = "LAN IP of the desktop LLM host (direct target at home)";
+            };
+            nasHost = mkOption {
+              type = types.str;
+              description = "Hostname of the always-on NAS used as SSH jump host when traveling";
+            };
+            nasUser = mkOption {
+              type = types.str;
+              description = "SSH user on the NAS jump host";
+            };
+          };
+        };
+        default = { };
+        description = "SSH tunnel reaching the LLM host (desktop) remotely via the NAS";
+      };
     };
   };
 }
