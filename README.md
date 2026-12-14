@@ -2,7 +2,7 @@
 
 ## How to use
 
-Make sure a file representing the machine you want to setup is present in the `machines` folder and follwed by git.
+Make sure a file representing the machine you want to set up is present in the `machines` folder and committed to git.
 
 Create a usb stick with :
 

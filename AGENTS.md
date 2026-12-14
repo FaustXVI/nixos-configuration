@@ -37,9 +37,8 @@ nix develop --flake .
 
 ## Machine-specific notes
 
-- **eove**: laptop, TPM + lanzaboote (UEFI secure boot), Hyprland, purposes: work/home-office/gaming/3dPrinting
-- **cnc**: laptop, GNOME (Hyprland/greetd forced off), purposes: cnc
-- **desktop-home**: desktop, ROCm GPU (pkgs/overlay), Hyprland, Sunshine, purposes: perso/gaming/youtube/photo/home-office/3dPrinting/llm
+- **eove**: laptop, TPM + lanzaboote (UEFI secure boot), Hyprland, purposes: work/home-office/gaming
+- **desktop-home**: desktop, ROCm GPU (pkgs/overlay), Hyprland, purposes: perso/gaming/youtube/photo/home-office/3dPrinting/llm
 - All machines: LUKS + disko (GPT + ESP + encrypted swap + ext4 root), stateVersion `24.11`
 - `hardware-configuration.nix` and `configuration.nix` are gitignored
 
@@ -60,4 +59,4 @@ nix develop --flake .
 - `mkForce` used to override defaults from other modules (common pattern)
 - `mylib.computerIs` / `mylib.computerHasPurpose` for conditional config
 - `nixpkgs.config.allowUnfree = true` in unstable pkgs import; `rocmSupport = true` in pkgs import
-- `nixos-26.05` branch locked via flake.lock
+- `nixos-26.11` branch locked via flake.lock
