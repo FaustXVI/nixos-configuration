@@ -10,7 +10,9 @@ in
     ({ config, ... }: {
       isoImage = {
         squashfsCompression = "gzip -Xcompression-level 1";
-        isoBaseName = "nixos-xadet-installer-${config.system.nixos.release}";
+      };
+      image = {
+        baseName = nixpkgs.lib.mkForce "nixos-xadet-installer-${config.system.nixos.release}";
       };
       console = {
         earlySetup = true;
@@ -23,7 +25,6 @@ in
       };
       networking = {
         networkmanager.enable = true;
-        wireless.enable = false;
       };
       environment.systemPackages = [
         pkgs.networkmanager
