@@ -23,7 +23,6 @@
         PasswordAuthentication = false;
         KbdInteractiveAuthentication = false;
         PermitRootLogin = "no";
-        GatewayPorts = "yes";
         StreamLocalBindUnlink = "yes";
       };
     };
