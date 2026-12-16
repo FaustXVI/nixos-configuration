@@ -35,7 +35,7 @@ in
           defaultBranch = "main";
         };
         rerere = {
-          enable = true;
+          enabled = true;
         };
       };
       signing = {
