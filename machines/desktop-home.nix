@@ -1,8 +1,6 @@
-{ config, pkgs, inputs, ... }:
+{ config, pkgs, ... }:
 
 let
-  LG = "HDMI-A-1";
-  Samsung = "DP-3";
   device = "/dev/nvme1n1";
 in
 {
