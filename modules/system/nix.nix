@@ -33,6 +33,8 @@
     environment.etc."gitconfig" = {
       enable = true;
       text = ''
+        [safe]
+          directory = /home/xadet/nixos-configuration
         [include]
           path = ${config.sops.templates."github-token_git.conf".path};
       '';
