@@ -245,11 +245,6 @@ in
           };
         };
       };
-      open-webui = {
-        enable = true;
-        port = 1337;
-        host = "127.0.0.1";
-      };
     };
 
     # Dedicated user so prep and llama-swap can share StateDirectory/CacheDirectory.
@@ -332,9 +327,6 @@ in
 
     virtualisation.vmVariant = {
       services = {
-        open-webui = {
-          enable = pkgs.lib.mkForce false;
-        };
         llama-swap = {
           enable = pkgs.lib.mkForce false;
         };

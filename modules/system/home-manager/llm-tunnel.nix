@@ -45,7 +45,6 @@ let
           -o ServerAliveInterval=15 \
           -o ServerAliveCountMax=3 \
           -L 11434:127.0.0.1:11434 \
-          -L 1337:127.0.0.1:1337 \
           "$target" &
         ssh_pid=$!
         wait "$ssh_pid"
