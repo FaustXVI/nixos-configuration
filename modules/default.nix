@@ -44,4 +44,12 @@ in
       };
     };
   };
+  config = {
+    assertions = [
+      {
+        assertion = length (filter (p: p == "work" || p == "perso") config.xadetComputer.purposes) == 1;
+        message = "a machine must have exactly one of the 'work' or 'perso' purposes (it owns sops.secrets.password)";
+      }
+    ];
+  };
 }
