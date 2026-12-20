@@ -31,7 +31,13 @@
               content = {
                 type = "luks";
                 name = "crypted";
-                settings.allowDiscards = true;
+                settings = {
+                    allowDiscards = true;
+                    crypttabExtraOpts = [
+                        "fido2-device=auto"
+                        "token-timeout=10"
+                    ];
+                };
                 askPassword = true;
                 content = {
                   type = "filesystem";
