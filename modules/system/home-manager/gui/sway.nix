@@ -9,10 +9,10 @@
       config = {
         inherit modifier;
 
-        terminal = "${lib.getExe pkgs.kitty}";
+        terminal = "${lib.getExe pkgs.zellij}";
 
         keybindings = lib.mkOptionDefault {
-          "${modifier}+Return" = "exec ${lib.getExe pkgs.kitty}";
+          "${modifier}+Return" = "exec ${lib.getExe pkgs.zellij}";
           "${modifier}+r" = "exec ${lib.getExe pkgs.rofi} -show run";
           "${modifier}+l" = "exec ${lib.getExe pkgs.swaylock}";
           "${modifier}+Shift+c" = "kill";
